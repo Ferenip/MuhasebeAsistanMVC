@@ -28,17 +28,19 @@
 | **Raporlama & E-posta** | `ClosedXML` (bellek içi `.xlsx`), `System.Net.Mail` (`SmtpClient`) |
 
 ```
-MuhasebeAsistanMVC/
-├── Common/          # Standart servis sonuç nesnesi (IslemSonucu)
-├── Controllers/     # İnce HTTP katmanı (Auth, Panel, Islemler, Cariler, Hatirlaticilar, Asistan, Profil, Admin)
-├── Data/            # ADO.NET sarmalayıcısı (DbHelper), SqlExtensions, SorguFiltresi, DatabaseInitializer
-├── Extensions/      # Modül bazlı DI kayıtları, oturum/rate-limit ve güvenlik başlığı middleware uzantıları
-├── Filters/         # Üst bar yaklaşan ödeme bildirimi filtresi (YaklasanBildirimFilter)
-├── Repositories/    # Yalnızca parametreli SQL sorgularını barındıran veri erişim sınıfları
-├── Services/        # İş kuralları, güvenlik servisleri ve Services/Asistan/ kural motoru
-├── ViewModels/      # Ekran ve form doğrulama modelleri
-├── Views/           # Razor görünümleri (_UserLayout, _AdminLayout, _AuthLayout ve modül ekranları)
-└── wwwroot/         # Tema destekli site.css, site.js ve vektörel marka varlıkları
+├── Database/
+│   └── setup.sql    # SQL Server tablo şeması, kısıtlar ve demo başlangıç (seed) betiği
+└── MuhasebeAsistanMVC/
+    ├── Common/          # Standart servis sonuç nesnesi (IslemSonucu)
+    ├── Controllers/     # İnce HTTP katmanı (Auth, Panel, Islemler, Cariler, Hatirlaticilar, Asistan, Profil, Admin)
+    ├── Data/            # ADO.NET sarmalayıcısı (DbHelper), SqlExtensions, SorguFiltresi, DatabaseInitializer
+    ├── Extensions/      # Modül bazlı DI kayıtları, oturum/rate-limit ve güvenlik başlığı middleware uzantıları
+    ├── Filters/         # Üst bar yaklaşan ödeme bildirimi filtresi (YaklasanBildirimFilter)
+    ├── Repositories/    # Yalnızca parametreli SQL sorgularını barındıran veri erişim sınıfları
+    ├── Services/        # İş kuralları, güvenlik servisleri ve Services/Asistan/ kural motoru
+    ├── ViewModels/      # Ekran ve form doğrulama modelleri
+    ├── Views/           # Razor görünümleri (_UserLayout, _AdminLayout, _AuthLayout ve modül ekranları)
+    └── wwwroot/         # Tema destekli site.css, site.js ve vektörel marka varlıkları
 ```
 
 ---
@@ -62,7 +64,7 @@ MuhasebeAsistanMVC/
    cd MuhasebeAsistanMVC
    ```
 2. **Veritabanını hazırlayın:**
-   - SQL Server üzerinde `MuhasebeAsistandb` veritabanını oluşturun.
+   - SQL Server Management Studio (SSMS) üzerinde `Database/setup.sql` betiğini açıp çalıştırın (`F5`). Bu betik `MuhasebeAsistandb` veritabanını, tabloları, kısıtları, ortak kategorileri ve demo hesapları otomatik oluşturur.
    - `MuhasebeAsistanMVC/appsettings.json` içindeki `ConnectionStrings:DefaultConnection` değerini kendi SQL Server örneğinize göre güncelleyin.
    - Uygulama ilk açılışta `DatabaseInitializer` ile demo hesap şifrelerini otomatik olarak PBKDF2 ile hashler.
 3. **(İsteğe bağlı) SMTP E-posta ayarlarını yapılandırın (User Secrets önerilir):**
