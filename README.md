@@ -58,7 +58,7 @@ MuhasebeAsistanMVC/
 
 1. **Depoyu klonlayın:**
    ```bash
-   git clone https://github.com/KULLANICI_ADINIZ/MuhasebeAsistanMVC.git
+   git clone https://github.com/Ferenip/MuhasebeAsistanMVC.git
    cd MuhasebeAsistanMVC
    ```
 2. **Veritabanını hazırlayın:**
