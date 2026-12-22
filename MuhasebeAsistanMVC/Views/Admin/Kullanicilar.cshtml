@@ -1,0 +1,147 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model MuhasebeAsistanMVC.ViewModels.AdminKullaniciListeViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold text-warning mb-0">Sistem Kullanıcıları</h4>
+        <small class="text-secondary">Toplam @Model.ToplamKayit kayıt listeleniyor</small>
+    </div>
+</div>
+
+<!-- Filtreleme -->
+<div class="admin-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-secondary">Arama</label>
+            <input type="text" name="arama" value="@Model.Arama"
+                   class="form-control form-control-sm bg-dark text-light border-secondary"
+                   placeholder="Ad soyad, işletme, kullanıcı adı veya e-posta..." />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Durum</label>
+            <select name="durum" class="form-select form-select-sm bg-dark text-light border-secondary">
+                <option value="">Tümü</option>
+                <option value="Aktif" selected="@(Model.Durum == "Aktif")">Aktif</option>
+                <option value="Pasif" selected="@(Model.Durum == "Pasif")">Pasif</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Rol</label>
+            <select name="rol" class="form-select form-select-sm bg-dark text-light border-secondary">
+                <option value="">Tümü</option>
+                <option value="Kullanici" selected="@(Model.Rol == "Kullanici")">Kullanıcı</option>
+                <option value="Admin" selected="@(Model.Rol == "Admin")">Admin</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Sıralama</label>
+            <select name="sirala" class="form-select form-select-sm bg-dark text-light border-secondary">
+                <option value="yeni" selected="@(Model.Sirala == "yeni")">En Yeni</option>
+                <option value="eski" selected="@(Model.Sirala == "eski")">En Eski</option>
+                <option value="ad_asc" selected="@(Model.Sirala == "ad_asc")">Ad Soyad (A → Z)</option>
+                <option value="isletme_asc" selected="@(Model.Sirala == "isletme_asc")">İşletme (A → Z)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">Filtrele</button>
+            <a asp-action="Kullanicilar" class="btn btn-outline-light btn-sm">Sıfırla</a>
+        </div>
+    </form>
+</div>
+
+<!-- Tablo -->
+<div class="admin-card p-3">
+    @if (!Model.Kullanicilar.Any())
+    {
+        <p class="text-secondary text-center my-4">Kriterlere uygun kullanıcı bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Ad Soyad / Kullanıcı Adı</th>
+                        <th>İşletme Adı</th>
+                        <th>İletişim</th>
+                        <th>Rol</th>
+                        <th>Kayıt Tarihi</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Kullanicilar)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@u.AdSoyad</div>
+                                <small class="text-secondary">@@@u.KullaniciAdi</small>
+                            </td>
+                            <td>@u.IsletmeAdi</td>
+                            <td>
+                                <div>@u.Eposta</div>
+                                <small class="text-secondary">@u.Telefon</small>
+                            </td>
+                            <td>
+                                <span class="badge @(u.RolAdi == "Admin" ? "bg-warning text-dark" : "bg-secondary")">@u.RolAdi</span>
+                            </td>
+                            <td>@u.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="badge @(u.AktifMi ? "bg-success" : "bg-danger")">
+                                    @(u.AktifMi ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="KullaniciDuzenle" asp-route-id="@u.KullaniciId" class="btn btn-outline-warning btn-sm">Düzenle</a>
+                                @if (u.KullaniciAdi == User.Identity?.Name)
+                                {
+                                    <span class="badge bg-dark border border-secondary text-secondary ms-1">Aktif Oturum</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="KullaniciDurumDegistir" asp-route-id="@u.KullaniciId" method="post" class="d-inline"
+                                          onsubmit="return confirm('@(u.AktifMi ? "Bu hesabı pasife almak istediğinize emin misiniz? Kullanıcı giriş yapamayacaktır." : "Bu hesabı tekrar aktifleştirmek istiyor musunuz?")');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(u.AktifMi ? "btn-outline-light" : "btn-outline-success")">
+                                            @(u.AktifMi ? "Pasife Al" : "Aktifleştir")
+                                        </button>
+                                    </form>
+                                    <form asp-action="KullaniciSil" asp-route-id="@u.KullaniciId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu kullanıcıyı ve ona bağlı tüm mali hareket, cari, hatırlatıcı ve sohbet kayıtlarını kalıcı olarak silmek istediğinize emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.ToplamSayfa > 1)
+        {
+            <nav class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (int i = 1; i <= Model.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                            <a class="page-link bg-dark text-warning border-secondary" asp-action="Kullanicilar"
+                               asp-route-sayfa="@i" asp-route-arama="@Model.Arama" asp-route-durum="@Model.Durum"
+                               asp-route-rol="@Model.Rol" asp-route-sirala="@Model.Sirala">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

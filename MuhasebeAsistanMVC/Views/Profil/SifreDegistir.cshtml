@@ -1,0 +1,95 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.ProfilSifreSayfaViewModel
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Şifre Değiştir";
+}
+
+<div class="mx-auto" style="max-width: 560px;">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i>
+            <span>Profile Dön</span>
+        </a>
+    </div>
+
+    <div class="user-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-shield-lock text-money fs-5"></i>
+            <h5 class="fw-bold mb-0">E-posta Doğrulamalı Şifre Değiştirme</h5>
+        </div>
+        <p class="text-muted small mb-4">
+            Hesabınıza kayıtlı <strong>@Model.MaskeliEposta</strong> adresine tek kullanımlık 6 haneli kod gönderilerek işleminiz güvenle tamamlanır.
+        </p>
+
+        <!-- 1. Adım: Kod Gönder -->
+        <div class="security-action-box mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="small">
+                <div class="fw-semibold">1. Adım: Doğrulama Kodu İste</div>
+                <div class="text-muted">Kod 5 dakika geçerlidir (60 sn arayla yenilenebilir).</div>
+            </div>
+            <form asp-action="SifreKoduGonder" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-money btn-sm">
+                    <i class="bi bi-envelope-arrow-up me-1"></i> Kodu Maile Gönder
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. Adım: Kodu Doğrula ve Şifreyi Güncelle -->
+        <form asp-action="SifreDegistir" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="Sifre.DogrulamaKodu" class="form-label"></label>
+                <input asp-for="Sifre.DogrulamaKodu" class="form-control text-center" maxlength="6"
+                       style="letter-spacing:6px;" placeholder="000000" autocomplete="one-time-code" />
+                <span asp-validation-for="Sifre.DogrulamaKodu" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Sifre.YeniSifre" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Sifre.YeniSifre" id="profilYeniSifre" type="password" class="form-control" placeholder="Yeni şifreniz"
+                           oninput="sifreKurallariniKontrolEt('profilYeniSifre', 'profilRules')" />
+                    <button type="button" class="btn password-toggle-btn" title="Şifremi Gör" aria-label="Şifremi Gör"
+                            onclick="sifreGorunumDegistir('profilYeniSifre', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Sifre.YeniSifre" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Sifre.YeniSifreOnay" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Sifre.YeniSifreOnay" id="profilYeniSifreOnay" type="password" class="form-control" placeholder="Yeni şifreyi tekrar girin" />
+                    <button type="button" class="btn password-toggle-btn" title="Şifremi Gör" aria-label="Şifremi Gör"
+                            onclick="sifreGorunumDegistir('profilYeniSifreOnay', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Sifre.YeniSifreOnay" class="text-danger small"></span>
+            </div>
+
+            <div class="auth-rules-box mb-4">
+                <div class="small fw-medium mb-1">Şifre Güvenlik Kuralları</div>
+                <ul class="password-rules" id="profilRules">
+                    <li data-rule="len">• En az 8 karakter olmalı</li>
+                    <li data-rule="nodigitstart">• Rakam ile başlamamalı</li>
+                    <li data-rule="upper">• En az 1 büyük harf içermeli</li>
+                    <li data-rule="lower">• En az 1 küçük harf içermeli</li>
+                    <li data-rule="digit">• En az 1 rakam içermeli</li>
+                    <li data-rule="special">• En az 1 özel karakter (!, @@, #, _, -)</li>
+                </ul>
+            </div>
+
+            <button type="submit" class="btn btn-money w-100 py-2">
+                <i class="bi bi-check2-circle me-1"></i> Kodu Doğrula ve Şifremi Değiştir
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

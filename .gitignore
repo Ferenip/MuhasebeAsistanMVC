@@ -1,0 +1,21 @@
+## Visual Studio ve .NET derleme çıktıları
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+launchSettings.json.bak
+
+## İşletim sistemi ve geçici dosyalar
+Thumbs.db
+.DS_Store
+*.log
+
+## Hassas yerel ayarlar ve okul belgeleri (GitHub'a çıkmasın)
+appsettings.Local.json
+*.docx
+*.zip
+*.bak
+

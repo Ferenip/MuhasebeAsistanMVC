@@ -1,0 +1,194 @@
+﻿@{
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var adSoyad = User.FindFirst("AdSoyad")?.Value ?? User.Identity?.Name ?? "Kullanıcı";
+    var isletmeAdi = User.FindFirst("IsletmeAdi")?.Value ?? "";
+    var basHarf = string.IsNullOrWhiteSpace(adSoyad) ? "K" : adSoyad.Trim()[0].ToString().ToUpperInvariant();
+    int bildirimSayisi = ViewBag.YaklasanBildirimSayisi is int s ? s : 0;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MuhasebeAsistan</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo-mark.svg" />
+    <script>
+        (function () {
+            var t = localStorage.getItem("ma_theme") || "light";
+            document.documentElement.setAttribute("data-theme", t);
+            if (localStorage.getItem("ma_sidebar") === "collapsed") {
+                document.documentElement.classList.add("sidebar-collapsed");
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="user-panel-body">
+    <div class="user-wrapper">
+        <!-- Masaüstü Sol Navigasyon -->
+        <aside class="user-sidebar">
+            <div class="brand-area">
+                <a asp-controller="Panel" asp-action="Dashboard" id="sidebarLogoSlot" class="brand-logo-slot" title="Ana Sayfa">
+                    <img src="~/images/logo-mark.svg" alt="MuhasebeAsistan" class="brand-logo-mark" />
+                    <div class="brand-wordmark logo-text">
+                        <span class="brand-wordmark-title">Muhasebe<span>Asistan</span></span>
+                        <span class="brand-wordmark-sub">Ön Muhasebe</span>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="nav flex-column sidebar-nav" aria-label="Ana menü">
+                <div class="sidebar-section-label">Genel</div>
+                <a class="nav-link @(aktifController == "Panel" && aktifAction == "Dashboard" ? "active" : "")"
+                   asp-controller="Panel" asp-action="Dashboard" title="Dashboard">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a class="nav-link @(aktifController == "Islemler" ? "active" : "")"
+                   asp-controller="Islemler" asp-action="Index" title="Mali Hareketler">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span class="nav-label">Mali Hareketler</span>
+                </a>
+                <a class="nav-link @(aktifController == "Cariler" ? "active" : "")"
+                   asp-controller="Cariler" asp-action="Index" title="Cari Hesaplar">
+                    <i class="bi bi-buildings"></i>
+                    <span class="nav-label">Cari Hesaplar</span>
+                </a>
+                <a class="nav-link @(aktifController == "Hatirlaticilar" ? "active" : "")"
+                   asp-controller="Hatirlaticilar" asp-action="Index" title="Ödeme Hatırlatıcıları">
+                    <i class="bi bi-calendar2-check"></i>
+                    <span class="nav-label">Ödeme Hatırlatıcıları</span>
+                </a>
+
+                <div class="sidebar-section-label">Araçlar</div>
+                <a class="nav-link @(aktifController == "Asistan" ? "active" : "")"
+                   asp-controller="Asistan" asp-action="Index" title="Finans Asistanı">
+                    <i class="bi bi-cpu"></i>
+                    <span class="nav-label">Finans Asistanı</span>
+                </a>
+
+                <div class="sidebar-section-label">Hesap</div>
+                <a class="nav-link @(aktifController == "Profil" ? "active" : "")"
+                   asp-controller="Profil" asp-action="Index" title="Profil ve Güvenlik">
+                    <i class="bi bi-person-gear"></i>
+                    <span class="nav-label">Profil ve Güvenlik</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-logout-btn" title="Çıkış Yap">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span class="nav-label">Çıkış Yap</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Ana Çalışma Alanı -->
+        <div class="user-main">
+            <header class="user-topbar">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button type="button" class="topbar-icon-btn d-none d-lg-inline-flex"
+                            onclick="sidebarDegistir()" title="Menüyü Aç / Kapat" aria-label="Menüyü Aç veya Kapat">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+                    <button class="topbar-icon-btn d-lg-none" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#mobileUserMenu" title="Menü" aria-label="Menüyü Aç">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="topbar-breadcrumb">
+                        <span class="crumb-root d-none d-sm-inline">MuhasebeAsistan</span>
+                        <i class="bi bi-chevron-right crumb-sep d-none d-sm-inline"></i>
+                        <span class="crumb-current">@ViewData["Title"]</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" id="themeToggleBtn" class="topbar-icon-btn"
+                            onclick="temaDegistir()" title="Koyu Moda Geç" aria-label="Tema Değiştir">
+                        <i class="bi bi-moon-stars"></i>
+                    </button>
+
+                    <a asp-controller="Hatirlaticilar" asp-action="Index"
+                       class="topbar-icon-btn position-relative" title="Yaklaşan Ödemeler" aria-label="Yaklaşan Ödemeler">
+                        <i class="bi bi-bell"></i>
+                        @if (bildirimSayisi > 0)
+                        {
+                            <span class="topbar-badge">@bildirimSayisi</span>
+                        }
+                    </a>
+
+                    <span class="topbar-divider d-none d-sm-inline-block"></span>
+
+                    <a asp-controller="Profil" asp-action="Index" class="topbar-user-pill d-none d-sm-flex">
+                        <span class="topbar-avatar">@basHarf</span>
+                        <div class="text-start">
+                            <div class="topbar-user-name">@adSoyad</div>
+                            @if (!string.IsNullOrWhiteSpace(isletmeAdi))
+                            {
+                                <div class="topbar-user-org">@isletmeAdi</div>
+                            }
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            <main class="user-content flex-grow-1">
+                @if (TempData["BasariMesaji"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>@TempData["BasariMesaji"]</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["HataMesaji"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@TempData["HataMesaji"]</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobil Menü (Offcanvas) -->
+    <div class="offcanvas offcanvas-start mobile-menu" tabindex="-1" id="mobileUserMenu">
+        <div class="offcanvas-header">
+            <a asp-controller="Panel" asp-action="Dashboard" class="d-flex align-items-center gap-2 text-decoration-none">
+                <img src="~/images/logo-mark.svg" alt="MuhasebeAsistan" class="brand-logo-mark" />
+                <span class="brand-wordmark-title">Muhasebe<span>Asistan</span></span>
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column gap-1 p-3">
+            <a class="mobile-nav-link @(aktifController == "Panel" ? "active" : "")" asp-controller="Panel" asp-action="Dashboard"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+            <a class="mobile-nav-link @(aktifController == "Islemler" ? "active" : "")" asp-controller="Islemler" asp-action="Index"><i class="bi bi-arrow-left-right"></i> Mali Hareketler</a>
+            <a class="mobile-nav-link @(aktifController == "Cariler" ? "active" : "")" asp-controller="Cariler" asp-action="Index"><i class="bi bi-buildings"></i> Cari Hesaplar</a>
+            <a class="mobile-nav-link @(aktifController == "Hatirlaticilar" ? "active" : "")" asp-controller="Hatirlaticilar" asp-action="Index"><i class="bi bi-calendar2-check"></i> Ödeme Hatırlatıcıları</a>
+            <a class="mobile-nav-link @(aktifController == "Asistan" ? "active" : "")" asp-controller="Asistan" asp-action="Index"><i class="bi bi-cpu"></i> Finans Asistanı</a>
+            <a class="mobile-nav-link @(aktifController == "Profil" ? "active" : "")" asp-controller="Profil" asp-action="Index"><i class="bi bi-person-gear"></i> Profil ve Güvenlik</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="mt-auto pt-3 border-top border-light border-opacity-10">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="sidebar-logout-btn"><i class="bi bi-box-arrow-left"></i> Çıkış Yap</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

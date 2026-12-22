@@ -1,0 +1,223 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.HatirlaticiListeViewModel
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Ödeme Hatırlatıcıları";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Borç ve Ödeme Hatırlatıcıları</h4>
+        <small class="text-muted">Vadesi yaklaşan borçlarınız belirlediğiniz gün geldiğinde e-posta ile bildirilir</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="MailBildirimKontrolEt" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-money btn-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-envelope-arrow-up"></i>
+                <span>Hatırlatma Maillerini Gönder</span>
+            </button>
+        </form>
+        <a asp-action="Ekle" class="btn btn-money btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i>
+            <span>Yeni Borç Ekle</span>
+        </a>
+    </div>
+</div>
+
+<!-- Özet Kartlar -->
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="user-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Toplam Bekleyen Borç</span>
+                <i class="bi bi-cash-stack text-money"></i>
+            </div>
+            <div class="fs-4 fw-bold text-money mt-1">@Model.ToplamBekleyenTutar.ToString("N2") ₺</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="user-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Yaklaşan Ödemeler</span>
+                <i class="bi bi-clock-history text-warning"></i>
+            </div>
+            <div class="fs-4 fw-bold text-warning mt-1">@Model.YaklasanSayisi Adet</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="user-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Vadesi Geçen Ödemeler</span>
+                <i class="bi bi-exclamation-triangle text-danger"></i>
+            </div>
+            <div class="fs-4 fw-bold text-danger mt-1">@Model.GecikenSayisi Adet</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtreleme -->
+<div class="user-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Arama</label>
+            <input type="text" name="arama" value="@Model.Arama" class="form-control form-control-sm" placeholder="Borç başlığı, cari veya açıklama..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Durum</label>
+            <select name="durum" class="form-select form-select-sm">
+                <option value="">Tümü</option>
+                <option value="Bekliyor" selected="@(Model.Durum == "Bekliyor")">Ödenmemiş</option>
+                <option value="Yaklasan" selected="@(Model.Durum == "Yaklasan")">Yaklaşanlar</option>
+                <option value="Geciken" selected="@(Model.Durum == "Geciken")">Gecikenler</option>
+                <option value="Odendi" selected="@(Model.Durum == "Odendi")">Ödenenler</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Sıralama</label>
+            <select name="sirala" class="form-select form-select-sm">
+                <option value="vade_asc" selected="@(Model.Sirala == "vade_asc")">Vade Tarihi (En Yakın)</option>
+                <option value="vade_desc" selected="@(Model.Sirala == "vade_desc")">Vade Tarihi (En Uzak)</option>
+                <option value="tutar_desc" selected="@(Model.Sirala == "tutar_desc")">Tutar (Yüksek → Düşük)</option>
+                <option value="tutar_asc" selected="@(Model.Sirala == "tutar_asc")">Tutar (Düşük → Yüksek)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-money btn-sm w-100">
+                <i class="bi bi-funnel me-1"></i>Filtrele
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Sıfırla">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tablo -->
+<div class="user-card p-3">
+    @if (!Model.Hatirlaticilar.Any())
+    {
+        <div class="text-muted text-center my-5 small">
+            <i class="bi bi-calendar2-check fs-2 d-block mb-2 opacity-50"></i>
+            Kayıtlı ödeme hatırlatıcısı bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ödeme Başlığı</th>
+                        <th>Cari Hesap</th>
+                        <th>Son Ödeme Tarihi</th>
+                        <th>Durum</th>
+                        <th class="text-center">Mail Bildirimi</th>
+                        <th class="text-end">Tutar</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.Hatirlaticilar)
+                    {
+                        string durumRozet;
+                        string durumYazi;
+                        if (h.OdendiMi)
+                        {
+                            durumRozet = "bg-success bg-opacity-10 text-success border border-success border-opacity-25";
+                            durumYazi = "Ödendi";
+                        }
+                        else if (h.KalanGun < 0)
+                        {
+                            durumRozet = "bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25";
+                            durumYazi = $"{Math.Abs(h.KalanGun)} gün gecikti";
+                        }
+                        else if (h.KalanGun == 0)
+                        {
+                            durumRozet = "bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25";
+                            durumYazi = "Son gün bugün";
+                        }
+                        else if (h.KalanGun <= h.KacGunOnceBildir)
+                        {
+                            durumRozet = "bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25";
+                            durumYazi = $"{h.KalanGun} gün kaldı";
+                        }
+                        else
+                        {
+                            durumRozet = "bg-secondary bg-opacity-10 text-muted border";
+                            durumYazi = $"{h.KalanGun} gün var";
+                        }
+
+                        <tr class="@(h.OdendiMi ? "opacity-75" : "")">
+                            <td>
+                                <div class="fw-semibold @(h.OdendiMi ? "text-decoration-line-through text-muted" : "")">@h.Baslik</div>
+                                @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                                {
+                                    <small class="text-muted">@h.Aciklama</small>
+                                }
+                            </td>
+                            <td>@(h.CariAdi ?? "-")</td>
+                            <td>
+                                @h.SonOdemeTarihi.ToString("dd.MM.yyyy")
+                                <div class="text-muted" style="font-size:0.74rem;">@h.KacGunOnceBildir gün önce uyar</div>
+                            </td>
+                            <td><span class="badge @durumRozet">@durumYazi</span></td>
+                            <td class="text-center">
+                                @if (h.MailGonderildiMi)
+                                {
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                                        <i class="bi bi-check2 me-1"></i>Gönderildi
+                                    </span>
+                                }
+                                else if (h.OdendiMi)
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                                else
+                                {
+                                    <span class="badge border text-muted fw-normal">Beklemede</span>
+                                }
+                            </td>
+                            <td class="text-end fw-bold">@h.Tutar.ToString("N2") ₺</td>
+                            <td class="text-end text-nowrap">
+                                @if (!h.OdendiMi)
+                                {
+                                    <form asp-action="OdendiIsaretle" asp-route-id="@h.HatirlaticiId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-success btn-sm" title="Ödendi İşaretle">
+                                            <i class="bi bi-check2-circle me-1"></i>Ödendi
+                                        </button>
+                                    </form>
+                                }
+                                <a asp-action="Duzenle" asp-route-id="@h.HatirlaticiId" class="btn btn-outline-money btn-sm" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Sil" asp-route-id="@h.HatirlaticiId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu ödeme hatırlatıcısını silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.ToplamSayfa > 1)
+        {
+            <nav class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (int i = 1; i <= Model.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-sayfa="@i"
+                               asp-route-arama="@Model.Arama" asp-route-durum="@Model.Durum" asp-route-sirala="@Model.Sirala">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

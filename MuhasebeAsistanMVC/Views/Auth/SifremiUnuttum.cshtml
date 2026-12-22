@@ -1,0 +1,52 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.SifremiUnuttumTalepViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Şifre Kurtarma";
+}
+
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="auth-icon">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+        <h1 class="auth-title">Şifre kurtarma</h1>
+        <p class="auth-subtitle">
+            Kayıtlı kullanıcı adınızı ve e-posta adresinizi girin. Eşleştiğinde 6 haneli doğrulama kodunuz e-postanıza gönderilir.
+        </p>
+    </div>
+
+    @if (TempData["HataMesaji"] != null)
+    {
+        <div class="alert alert-danger small mb-3">@TempData["HataMesaji"]</div>
+    }
+
+    <form asp-action="SifremiUnuttum" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="mb-3">
+            <label asp-for="KullaniciAdi" class="form-label"></label>
+            <input asp-for="KullaniciAdi" class="form-control" placeholder="Kullanıcı adınız" autofocus />
+            <span asp-validation-for="KullaniciAdi" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Eposta" class="form-label"></label>
+            <input asp-for="Eposta" class="form-control" placeholder="Kayıtlı e-posta adresiniz" />
+            <span asp-validation-for="Eposta" class="text-danger small"></span>
+        </div>
+
+        <button type="submit" class="btn btn-money w-100 py-2">Doğrulama Kodu Gönder</button>
+
+        <div class="auth-footer-link">
+            <a asp-action="Login" class="text-money text-decoration-none fw-medium d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-left"></i>
+                <span>Giriş ekranına dön</span>
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

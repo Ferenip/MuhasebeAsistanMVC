@@ -1,0 +1,69 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.YeniSifreBelirleViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Yeni Şifre Belirle";
+}
+
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="auth-icon">
+            <i class="bi bi-key"></i>
+        </div>
+        <h1 class="auth-title">Yeni şifre belirleyin</h1>
+        <p class="auth-subtitle">Hesabınız için güçlü ve daha önce kullanmadığınız bir şifre oluşturun.</p>
+    </div>
+
+    @if (TempData["BasariMesaji"] != null)
+    {
+        <div class="alert alert-success small mb-3">@TempData["BasariMesaji"]</div>
+    }
+
+    <form asp-action="YeniSifreBelirle" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="OnayToken" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="mb-3">
+            <label asp-for="YeniSifre" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="YeniSifre" id="yeniSifre" type="password" class="form-control" placeholder="Yeni şifreniz"
+                       oninput="sifreKurallariniKontrolEt('yeniSifre', 'resetRules')" autofocus />
+                <button type="button" class="btn password-toggle-btn" title="Şifremi Gör" aria-label="Şifremi Gör"
+                        onclick="sifreGorunumDegistir('yeniSifre', this)">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="YeniSifre" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="YeniSifreOnay" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="YeniSifreOnay" id="yeniSifreOnay" type="password" class="form-control" placeholder="Yeni şifreyi tekrar girin" />
+                <button type="button" class="btn password-toggle-btn" title="Şifremi Gör" aria-label="Şifremi Gör"
+                        onclick="sifreGorunumDegistir('yeniSifreOnay', this)">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="YeniSifreOnay" class="text-danger small"></span>
+        </div>
+
+        <div class="auth-rules-box mb-4">
+            <div class="small fw-medium mb-1">Şifre Güvenlik Kuralları</div>
+            <ul class="password-rules" id="resetRules">
+                <li data-rule="len">• En az 8 karakter olmalı</li>
+                <li data-rule="nodigitstart">• Rakam ile başlamamalı</li>
+                <li data-rule="upper">• En az 1 büyük harf içermeli</li>
+                <li data-rule="lower">• En az 1 küçük harf içermeli</li>
+                <li data-rule="digit">• En az 1 rakam içermeli</li>
+                <li data-rule="special">• En az 1 özel karakter (!, @@, #, _, -)</li>
+            </ul>
+        </div>
+
+        <button type="submit" class="btn btn-money w-100 py-2">Şifremi Güncelle</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

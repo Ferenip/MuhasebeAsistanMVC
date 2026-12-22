@@ -1,0 +1,51 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model MuhasebeAsistanMVC.ViewModels.AdminKategoriFormViewModel
+@{
+    Layout = "_AdminLayout";
+    bool duzenleme = Model.KategoriId > 0;
+    ViewData["Title"] = duzenleme ? "Kategori Düzenle" : "Yeni Ortak Kategori";
+}
+
+<div class="admin-card p-4" style="max-width: 600px;">
+    <h5 class="fw-bold text-warning mb-3">@ViewData["Title"]</h5>
+
+    <form asp-action="@(duzenleme ? "KategoriDuzenle" : "KategoriEkle")" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="KategoriId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="mb-3">
+            <label asp-for="KategoriAdi" class="form-label small text-secondary"></label>
+            <input asp-for="KategoriAdi" class="form-control bg-dark text-light border-secondary"
+                   placeholder="Örn: Kargo & Lojistik veya Danışmanlık Geliri" />
+            <span asp-validation-for="KategoriAdi" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Tur" class="form-label small text-secondary"></label>
+            <select asp-for="Tur" class="form-select bg-dark text-light border-secondary">
+                <option value="Gelir">Gelir</option>
+                <option value="Gider">Gider</option>
+            </select>
+            <span asp-validation-for="Tur" class="text-danger small"></span>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+            <input asp-for="AktifMi" class="form-check-input" />
+            <label asp-for="AktifMi" class="form-check-label small text-light"></label>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning fw-semibold">Kaydet</button>
+            <a asp-action="Kategoriler" class="btn btn-outline-light">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

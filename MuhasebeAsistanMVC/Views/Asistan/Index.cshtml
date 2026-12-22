@@ -1,0 +1,245 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.AsistanSayfaViewModel
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Finans Asistanı";
+}
+
+<div class="asistan-shell">
+    <!-- SOL PANEL: SOHBET GEÇMİŞİ -->
+    <aside id="asistanHistoryPanel" class="asistan-history-panel">
+        <div class="p-3 border-bottom">
+            <a asp-action="Index" class="btn btn-money btn-sm w-100 mb-2 d-inline-flex align-items-center justify-content-center gap-1">
+                <i class="bi bi-plus-lg"></i>
+                <span>Yeni Sohbet</span>
+            </a>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text" style="background-color:var(--user-input-bg); border-color:var(--user-input-border); color:var(--user-text-muted);">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" id="sohbetAramaInput" class="form-control border-start-0 ps-0"
+                       placeholder="Sohbetlerde ara..." oninput="sohbetleriFiltrele()" autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="px-3 pt-2 pb-1 d-flex justify-content-between align-items-center">
+            <span class="text-uppercase fw-semibold text-muted" style="font-size:0.72rem; letter-spacing:0.5px;">
+                Sohbet Geçmişi (@Model.Sohbetler.Count)
+            </span>
+        </div>
+
+        <div id="sohbetListesi" class="flex-grow-1 overflow-auto px-2 pb-2">
+            @if (!Model.Sohbetler.Any())
+            {
+                <div class="text-center text-muted small py-4 px-2">
+                    <i class="bi bi-chat-square-dots fs-4 d-block mb-2 opacity-50"></i>
+                    Henüz kayıtlı bir sohbetiniz yok. İlk sorunuzu sorarak başlayabilirsiniz.
+                </div>
+            }
+            else
+            {
+                @foreach (var s in Model.Sohbetler)
+                {
+                    bool secili = Model.AktifSohbetId == s.SohbetId;
+                    <div class="asistan-history-item @(secili ? "aktif" : "") mb-1" data-baslik="@s.Baslik.ToLowerInvariant()">
+                        <a asp-action="Index" asp-route-sohbetId="@s.SohbetId" class="text-decoration-none flex-grow-1 min-w-0">
+                            <div class="asistan-history-title d-flex align-items-center gap-2" title="@s.Baslik">
+                                <i class="bi bi-chat-left-text text-muted flex-shrink-0" style="font-size:0.8rem;"></i>
+                                <span class="text-truncate">@s.Baslik</span>
+                            </div>
+                            <div class="asistan-history-meta ps-4">
+                                @s.SonMesajTarihi.ToString("dd.MM.yyyy HH:mm") • @s.MesajSayisi mesaj
+                            </div>
+                        </a>
+                        <form asp-action="SohbetSil" asp-route-id="@s.SohbetId" asp-route-aktifSohbetId="@Model.AktifSohbetId"
+                              method="post" class="flex-shrink-0"
+                              onsubmit="return confirm('Bu sohbeti geçmişten silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-link btn-sm text-muted p-1 text-decoration-none" title="Sohbeti Sil">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </div>
+                }
+            }
+        </div>
+
+        @if (Model.Sohbetler.Any())
+        {
+            <div class="p-2 border-top">
+                <form asp-action="GecmisiTemizle" method="post"
+                      onsubmit="return confirm('Tüm sohbet geçmişinizi kalıcı olarak silmek istediğinize emin misiniz?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-1">
+                        <i class="bi bi-trash3"></i>
+                        <span>Tüm Geçmişi Temizle</span>
+                    </button>
+                </form>
+            </div>
+        }
+    </aside>
+
+    <!-- SAĞ PANEL: AKTİF SOHBET -->
+    <section class="asistan-chat-panel">
+        <!-- Üst Bar -->
+        <div class="asistan-chat-header">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <button type="button" id="historyToggleBtn" class="topbar-icon-btn" style="width:32px; height:32px; font-size:0.9rem;"
+                        title="Geçmiş Panelini Aç/Kapat" onclick="gecmisPaneliDegistir()">
+                    <i class="bi bi-layout-sidebar"></i>
+                </button>
+                <div class="text-truncate d-flex align-items-center gap-2">
+                    <i class="bi bi-cpu text-money"></i>
+                    <span class="fw-semibold text-truncate" style="font-size:0.95rem;">@Model.AktifSohbetBaslik</span>
+                </div>
+            </div>
+            <span class="badge rounded-pill text-money border d-inline-flex align-items-center gap-1 px-2 py-1"
+                  style="background-color:var(--user-accent-soft); font-weight:500;">
+                <i class="bi bi-shield-check"></i>
+                <span>Yerel Analiz</span>
+            </span>
+        </div>
+
+        <!-- Mesaj Akışı -->
+        <div id="sohbetKutusu" class="flex-grow-1 overflow-auto p-4">
+            @if (!Model.AktifSohbetId.HasValue || !Model.Mesajlar.Any())
+            {
+                <div class="h-100 d-flex flex-column justify-content-center align-items-center text-center px-2">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mb-3"
+                         style="width:58px; height:58px; background-color:var(--user-accent-soft); color:var(--user-accent);">
+                        <i class="bi bi-cpu fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-1">Nasıl Yardımcı Olabilirim?</h5>
+                    <p class="text-muted small mb-4" style="max-width:480px;">
+                        Mali verileriniz dış sunuculara gönderilmeden, doğrudan kendi muhasebe kayıtlarınız üzerinden anlık analiz edilir.
+                    </p>
+
+                    <div class="d-flex flex-wrap justify-content-center gap-2" style="max-width:680px;">
+                        @foreach (var hazir in Model.HazirSorular)
+                        {
+                            <form asp-action="Sor" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="sohbetId" value="@Model.AktifSohbetId" />
+                                <input type="hidden" name="yeniSoru" value="@hazir" />
+                                <button type="submit" class="btn btn-outline-money btn-sm rounded-pill px-3">
+                                    @hazir
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                @foreach (var m in Model.Mesajlar)
+                {
+                    <!-- Kullanıcı Sorusu -->
+                    <div class="d-flex justify-content-end mb-2">
+                        <div class="p-3 rounded-3 text-white shadow-sm" style="max-width:75%; background-color:var(--user-primary);">
+                            <div class="small" style="white-space:pre-line;">@m.Soru</div>
+                            <div class="text-end opacity-75 mt-1" style="font-size:0.7rem;">
+                                @m.Tarih.ToString("dd.MM.yyyy HH:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Asistan Cevabı -->
+                    <div class="d-flex justify-content-start mb-4">
+                        <div class="p-3 rounded-3 border shadow-sm" style="max-width:82%; background-color:var(--user-surface-muted);">
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
+                                <span class="small fw-semibold text-money d-inline-flex align-items-center gap-1">
+                                    <i class="bi bi-cpu"></i>
+                                    <span>Finans Asistanı</span>
+                                </span>
+                                <form asp-action="Sil" asp-route-id="@m.GecmisId" asp-route-sohbetId="@Model.AktifSohbetId"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu mesajı silmek istiyor musunuz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-link btn-sm text-muted p-0 text-decoration-none" title="Mesajı Sil">
+                                        <i class="bi bi-x-lg" style="font-size:0.78rem;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="small" style="white-space:pre-line;">@m.Cevap</div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Alt Yazma Alanı + Açılır Hızlı Sorular -->
+        <div class="border-top p-3" style="background-color:var(--user-surface-muted);">
+            @if (Model.AktifSohbetId.HasValue && Model.Mesajlar.Any())
+            {
+                <div id="hizliSorularBar" class="d-none flex-wrap gap-1 mb-2 pb-2 border-bottom">
+                    @foreach (var hazir in Model.HazirSorular)
+                    {
+                        <form asp-action="Sor" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="sohbetId" value="@Model.AktifSohbetId" />
+                            <input type="hidden" name="yeniSoru" value="@hazir" />
+                            <button type="submit" class="btn btn-outline-money btn-sm rounded-pill" style="font-size:0.75rem;">
+                                @hazir
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+
+            <form asp-action="Sor" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="sohbetId" value="@Model.AktifSohbetId" />
+                <div class="input-group">
+                    @if (Model.AktifSohbetId.HasValue && Model.Mesajlar.Any())
+                    {
+                        <button type="button" class="btn btn-outline-secondary" title="Hızlı Sorular" onclick="hizliSorulariAcKapat()">
+                            <i class="bi bi-lightning-charge"></i>
+                        </button>
+                    }
+                    <input type="text" name="yeniSoru" class="form-control" maxlength="500" required
+                           placeholder="Finansal verileriniz hakkında bir soru sorun..." autocomplete="off" />
+                    <button type="submit" class="btn btn-money px-4 d-inline-flex align-items-center gap-1">
+                        <span>Gönder</span>
+                        <i class="bi bi-send"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const kutu = document.getElementById("sohbetKutusu");
+        if (kutu) {
+            kutu.scrollTop = kutu.scrollHeight;
+        }
+
+        function gecmisPaneliDegistir() {
+            const panel = document.getElementById("asistanHistoryPanel");
+            if (panel) {
+                panel.classList.toggle("gizli");
+            }
+        }
+
+        function hizliSorulariAcKapat() {
+            const bar = document.getElementById("hizliSorularBar");
+            if (bar) {
+                bar.classList.toggle("d-none");
+                bar.classList.toggle("d-flex");
+            }
+        }
+
+        function sohbetleriFiltrele() {
+            const input = document.getElementById("sohbetAramaInput");
+            const liste = document.getElementById("sohbetListesi");
+            if (!input || !liste) return;
+
+            const aranan = input.value.trim().toLowerCase();
+            const ogeler = liste.querySelectorAll(".asistan-history-item");
+            ogeler.forEach(oge => {
+                const baslik = oge.getAttribute("data-baslik") || "";
+                oge.style.display = baslik.includes(aranan) ? "flex" : "none";
+            });
+        }
+    </script>
+}

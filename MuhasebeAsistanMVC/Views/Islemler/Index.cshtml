@@ -1,0 +1,161 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.IslemListeViewModel
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Mali Hareketler";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Gelir ve Gider Hareketleri</h4>
+        <small class="text-muted">Tüm tahsilat, harcama ve fatura kayıtlarınızı filtreleyin</small>
+    </div>
+    <a asp-action="Ekle" class="btn btn-money btn-sm d-inline-flex align-items-center gap-1">
+        <i class="bi bi-plus-lg"></i>
+        <span>Yeni Mali Hareket</span>
+    </a>
+</div>
+
+<!-- Filtreleme Paneli -->
+<div class="user-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Arama</label>
+            <input type="text" name="arama" value="@Model.Arama" class="form-control form-control-sm" placeholder="Açıklama, fatura no, cari..." />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Tür</label>
+            <select name="tur" class="form-select form-select-sm">
+                <option value="">Tümü</option>
+                <option value="Gelir" selected="@(Model.Tur == "Gelir")">Gelir</option>
+                <option value="Gider" selected="@(Model.Tur == "Gider")">Gider</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Kategori</label>
+            <select name="kategoriId" class="form-select form-select-sm">
+                <option value="">Tümü</option>
+                @foreach (var k in Model.Kategoriler)
+                {
+                    <option value="@k.Id" selected="@(Model.KategoriId == k.Id)">@k.Ad (@k.EkBilgi)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Başlangıç</label>
+            <input type="date" name="baslangicTarihi" value="@Model.BaslangicTarihi?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Bitiş</label>
+            <input type="date" name="bitisTarihi" value="@Model.BitisTarihi?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-money btn-sm w-100" title="Ara">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Sıralama</label>
+            <select name="sirala" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="tarih_desc" selected="@(Model.Sirala == "tarih_desc")">Tarih (Yeniden Eskiye)</option>
+                <option value="tarih_asc" selected="@(Model.Sirala == "tarih_asc")">Tarih (Eskiden Yeniye)</option>
+                <option value="tutar_desc" selected="@(Model.Sirala == "tutar_desc")">Tutar (Yüksekten Düşüğe)</option>
+                <option value="tutar_asc" selected="@(Model.Sirala == "tutar_asc")">Tutar (Düşükten Yükseğe)</option>
+            </select>
+        </div>
+        <div class="col-md-9 d-flex flex-wrap justify-content-md-end align-items-center gap-3 small pt-2 pt-md-0">
+            <span class="text-success fw-semibold">
+                <i class="bi bi-arrow-up-right me-1"></i>Filtre Gelir: @Model.FiltreliToplamGelir.ToString("N2") ₺
+            </span>
+            <span class="text-danger fw-semibold">
+                <i class="bi bi-arrow-down-right me-1"></i>Filtre Gider: @Model.FiltreliToplamGider.ToString("N2") ₺
+            </span>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Temizle</span>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Liste -->
+<div class="user-card p-3">
+    @if (!Model.Islemler.Any())
+    {
+        <div class="text-muted text-center my-5 small">
+            <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+            Seçilen kriterlere uygun mali hareket bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Tür</th>
+                        <th>Kategori</th>
+                        <th>Cari Hesap</th>
+                        <th>Fatura No</th>
+                        <th>Açıklama</th>
+                        <th class="text-end">Tutar</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Islemler)
+                    {
+                        bool gelir = item.IslemTuru == "Gelir";
+                        <tr>
+                            <td>@item.IslemTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="badge @(gelir ? "bg-success bg-opacity-10 text-success border border-success border-opacity-25" : "bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25")">
+                                    @item.IslemTuru
+                                </span>
+                            </td>
+                            <td class="fw-medium">@item.KategoriAdi</td>
+                            <td>@(item.CariAdi ?? "-")</td>
+                            <td class="text-muted">@(item.FaturaNo ?? "-")</td>
+                            <td class="text-muted">@(item.Aciklama ?? "-")</td>
+                            <td class="text-end fw-bold @(gelir ? "text-success" : "text-danger")">
+                                @(gelir ? "+" : "-")@item.Tutar.ToString("N2") ₺
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Duzenle" asp-route-id="@item.IslemId" class="btn btn-outline-money btn-sm" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Sil" asp-route-id="@item.IslemId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu mali hareketi silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.ToplamSayfa > 1)
+        {
+            <nav class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (int i = 1; i <= Model.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-sayfa="@i"
+                               asp-route-arama="@Model.Arama" asp-route-tur="@Model.Tur"
+                               asp-route-kategoriId="@Model.KategoriId"
+                               asp-route-baslangicTarihi="@Model.BaslangicTarihi?.ToString("yyyy-MM-dd")"
+                               asp-route-bitisTarihi="@Model.BitisTarihi?.ToString("yyyy-MM-dd")"
+                               asp-route-sirala="@Model.Sirala">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

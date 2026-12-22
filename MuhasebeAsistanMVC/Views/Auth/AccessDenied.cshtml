@@ -1,0 +1,21 @@
+﻿@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Yetkisiz Erişim";
+}
+
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="auth-icon auth-icon-danger">
+            <i class="bi bi-shield-exclamation"></i>
+        </div>
+        <h1 class="auth-title">Yetkisiz erişim</h1>
+        <p class="auth-subtitle">
+            Bu sayfayı görüntüleme veya bu işlemi gerçekleştirme yetkiniz bulunmamaktadır.
+        </p>
+    </div>
+
+    <a asp-action="Login" class="btn btn-money d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Ana Sayfama Dön</span>
+    </a>
+</div>

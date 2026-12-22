@@ -1,0 +1,105 @@
+@model MuhasebeAsistanMVC.ViewModels.AdminKullaniciFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+
+<div class="admin-card p-4" style="max-width: 640px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold text-warning mb-0">Kullanıcı Bilgileri ve Yetki Yönetimi</h5>
+            <small class="text-secondary">@@@Model.KullaniciAdi</small>
+        </div>
+        @if (Model.KendiHesabiMi)
+        {
+            <span class="badge bg-dark border border-warning text-warning">Aktif Oturum</span>
+        }
+    </div>
+
+    <form asp-action="KullaniciDuzenle" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="KullaniciId" type="hidden" />
+        <input asp-for="KullaniciAdi" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="mb-3">
+            <label asp-for="KullaniciAdi" class="form-label small text-secondary"></label>
+            <input value="@Model.KullaniciAdi" class="form-control bg-dark text-secondary border-secondary" disabled />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="AdSoyad" class="form-label small text-secondary"></label>
+                <input asp-for="AdSoyad" class="form-control bg-dark text-light border-secondary" />
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="IsletmeAdi" class="form-label small text-secondary"></label>
+                <input asp-for="IsletmeAdi" class="form-control bg-dark text-light border-secondary" />
+                <span asp-validation-for="IsletmeAdi" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Eposta" class="form-label small text-secondary"></label>
+                <input asp-for="Eposta" type="email" class="form-control bg-dark text-light border-secondary" />
+                <span asp-validation-for="Eposta" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Telefon" class="form-label small text-secondary"></label>
+                <input asp-for="Telefon" class="form-control bg-dark text-light border-secondary" placeholder="05xx xxx xx xx" />
+                <span asp-validation-for="Telefon" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RolId" class="form-label small text-secondary"></label>
+            @if (Model.KendiHesabiMi)
+            {
+                <input asp-for="RolId" type="hidden" />
+                <select class="form-select bg-dark text-secondary border-secondary" disabled>
+                    @foreach (var r in Model.Roller)
+                    {
+                        <option value="@r.Id" selected="@(Model.RolId == r.Id)">@r.Ad</option>
+                    }
+                </select>
+                <small class="text-secondary">Güvenlik nedeniyle kendi yönetici rolünüzü değiştiremezsiniz.</small>
+            }
+            else
+            {
+                <select asp-for="RolId" class="form-select bg-dark text-light border-secondary">
+                    @foreach (var r in Model.Roller)
+                    {
+                        <option value="@r.Id">@r.Ad</option>
+                    }
+                </select>
+            }
+            <span asp-validation-for="RolId" class="text-danger small d-block"></span>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+            @if (Model.KendiHesabiMi)
+            {
+                <input asp-for="AktifMi" type="hidden" />
+                <input type="checkbox" class="form-check-input" checked disabled />
+                <label class="form-check-label small text-secondary">Hesap Aktif Durumda Olsun (kendi hesabınız pasife alınamaz)</label>
+            }
+            else
+            {
+                <input asp-for="AktifMi" class="form-check-input" />
+                <label asp-for="AktifMi" class="form-check-label small text-light"></label>
+            }
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning fw-semibold">Kaydet</button>
+            <a asp-action="Kullanicilar" class="btn btn-outline-light">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

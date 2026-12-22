@@ -1,0 +1,74 @@
+@model MuhasebeAsistanMVC.ViewModels.ProfilHesapSilViewModel
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Hesabı Sil";
+}
+
+<div class="mx-auto" style="max-width: 560px;">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i>
+            <span>Profile Dön</span>
+        </a>
+    </div>
+
+    <div class="user-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-exclamation-triangle text-danger fs-5"></i>
+            <h5 class="fw-bold mb-0">Hesabı Kalıcı Olarak Sil</h5>
+        </div>
+        <p class="text-muted small mb-4">
+            Bu işlem geri alınamaz. Devam etmeden önce aşağıda listelenen verilerin tamamının kalıcı olarak silineceğini kontrol edin.
+        </p>
+
+        <div class="danger-zone-box mb-4">
+            <div class="small fw-semibold text-danger mb-2">Silinecek veriler</div>
+            <ul class="small text-muted mb-0 ps-3 d-grid gap-1">
+                <li>Tüm gelir, gider ve fatura kayıtlarınız</li>
+                <li>Kayıtlı müşteri ve tedarikçi (cari) hesaplarınız</li>
+                <li>Ödeme hatırlatıcılarınız ve bildirim kayıtlarınız</li>
+                <li>Finans Asistanı sohbet geçmişiniz ve doğrulama kodlarınız</li>
+                <li>Kullanıcı hesabınız ve oturum bilgileriniz</li>
+            </ul>
+        </div>
+
+        <form asp-action="HesabiSil" method="post"
+              onsubmit="return confirm('Hesabınız ve tüm verileriniz kalıcı olarak silinecektir. Emin misiniz?');">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+            <div class="mb-3">
+                <label asp-for="MevcutSifre" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="MevcutSifre" id="hesapSilSifre" type="password" class="form-control"
+                           placeholder="Doğrulamak için mevcut şifrenizi girin" autocomplete="current-password" />
+                    <button type="button" class="btn password-toggle-btn" title="Şifremi Gör" aria-label="Şifremi Gör"
+                            onclick="sifreGorunumDegistir('hesapSilSifre', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="MevcutSifre" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="Onayliyorum" class="form-check-input" required />
+                <label asp-for="Onayliyorum" class="form-check-label small"></label>
+                <div>
+                    <span asp-validation-for="Onayliyorum" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-danger flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 py-2">
+                    <i class="bi bi-trash3"></i>
+                    <span>Hesabımı Kalıcı Olarak Sil</span>
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary py-2 px-3">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

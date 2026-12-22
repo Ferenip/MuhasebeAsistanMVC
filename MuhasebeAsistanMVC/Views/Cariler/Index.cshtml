@@ -1,0 +1,123 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.CariListeViewModel
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Cari Hesaplar";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Müşteri ve Tedarikçiler</h4>
+        <small class="text-muted">İşlem hacimlerini ve iletişim kayıtlarını yönetin</small>
+    </div>
+    <a asp-action="Ekle" class="btn btn-money btn-sm d-inline-flex align-items-center gap-1">
+        <i class="bi bi-plus-lg"></i>
+        <span>Yeni Cari Ekle</span>
+    </a>
+</div>
+
+<div class="user-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Arama</label>
+            <input type="text" name="arama" value="@Model.Arama" class="form-control form-control-sm" placeholder="Firma adı, telefon veya e-posta..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Cari Türü</label>
+            <select name="tur" class="form-select form-select-sm">
+                <option value="">Tümü</option>
+                <option value="Musteri" selected="@(Model.Tur == "Musteri")">Müşteri</option>
+                <option value="Tedarikci" selected="@(Model.Tur == "Tedarikci")">Tedarikçi</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Sıralama</label>
+            <select name="sirala" class="form-select form-select-sm">
+                <option value="ad_asc" selected="@(Model.Sirala == "ad_asc")">Ad (A → Z)</option>
+                <option value="ad_desc" selected="@(Model.Sirala == "ad_desc")">Ad (Z → A)</option>
+                <option value="tutar_desc" selected="@(Model.Sirala == "tutar_desc")">İşlem Hacmi (Yüksek → Düşük)</option>
+                <option value="yeni" selected="@(Model.Sirala == "yeni")">En Yeni</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-money btn-sm w-100">
+                <i class="bi bi-funnel me-1"></i>Filtrele
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Sıfırla">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="user-card p-3">
+    @if (!Model.Cariler.Any())
+    {
+        <div class="text-muted text-center my-5 small">
+            <i class="bi bi-buildings fs-2 d-block mb-2 opacity-50"></i>
+            Kayıtlı cari hesap bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Cari Adı</th>
+                        <th>Tür</th>
+                        <th>Telefon</th>
+                        <th>E-posta</th>
+                        <th class="text-center">İşlem Adedi</th>
+                        <th class="text-end">Toplam Hacim</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Cariler)
+                    {
+                        bool musteri = c.CariTuru == "Musteri";
+                        <tr>
+                            <td class="fw-semibold">@c.CariAdi</td>
+                            <td>
+                                <span class="badge @(musteri ? "bg-success bg-opacity-10 text-success border border-success border-opacity-25" : "bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25")">
+                                    @(musteri ? "Müşteri" : "Tedarikçi")
+                                </span>
+                            </td>
+                            <td class="text-muted">@(c.Telefon ?? "-")</td>
+                            <td class="text-muted">@(c.Eposta ?? "-")</td>
+                            <td class="text-center">@c.IslemSayisi</td>
+                            <td class="text-end fw-semibold">@c.ToplamIslemTutari.ToString("N2") ₺</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Duzenle" asp-route-id="@c.CariId" class="btn btn-outline-money btn-sm" title="Düzenle">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Sil" asp-route-id="@c.CariId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu cari hesabı silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Sil">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.ToplamSayfa > 1)
+        {
+            <nav class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (int i = 1; i <= Model.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-sayfa="@i"
+                               asp-route-arama="@Model.Arama" asp-route-tur="@Model.Tur" asp-route-sirala="@Model.Sirala">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

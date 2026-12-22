@@ -1,0 +1,141 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.AdminDashboardViewModel
+@using System.Text.Json
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Sistem Dashboard";
+}
+<!-- Sistem Özet Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-card p-3 h-100">
+            <div class="small text-secondary fw-semibold">Kayıtlı İşletme Hesabı</div>
+            <div class="fs-3 fw-bold text-warning mt-1">@Model.ToplamKullanici</div>
+            <small class="text-success">@Model.AktifKullanici Aktif</small>
+            <span class="text-secondary mx-1">•</span>
+            <small class="text-danger">@Model.PasifKullanici Pasif</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-card p-3 h-100">
+            <div class="small text-secondary fw-semibold">Ortak Kategoriler</div>
+            <div class="fs-3 fw-bold text-info mt-1">@Model.ToplamKategori</div>
+            <small class="text-secondary">@Model.AktifKategori aktif kategori</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-card p-3 h-100">
+            <div class="small text-secondary fw-semibold">Toplam Sistem İşlem Adedi</div>
+            <div class="fs-3 fw-bold text-light mt-1">@Model.ToplamIslemAdedi</div>
+            <small class="text-secondary">Anonim hareket sayacı</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-card p-3 h-100">
+            <div class="small text-secondary fw-semibold">Asistan Sorgu Adedi</div>
+            <div class="fs-3 fw-bold text-success mt-1">@Model.ToplamAsistanSorgusu</div>
+            <small class="text-secondary">Yerel kural motoru kullanımı</small>
+        </div>
+    </div>
+</div>
+
+<!-- Grafik ve Son Kayıtlar -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="admin-card p-3 h-100">
+            <h6 class="fw-bold text-warning mb-3">Son 6 Aylık Yeni İşletme Kayıtları</h6>
+            <div style="height: 280px;">
+                <canvas id="kayitChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="admin-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-warning mb-0">Son Kayıt Olan İşletmeler</h6>
+                <a asp-action="Kullanicilar" class="small text-warning text-decoration-none">Tümünü Yönet →</a>
+            </div>
+            @if (!Model.SonKayitlar.Any())
+            {
+                <p class="text-secondary small">Henüz kayıtlı işletme bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle small mb-0">
+                        <thead>
+                            <tr class="text-secondary">
+                                <th>İşletme</th>
+                                <th>Yetkili</th>
+                                <th>Kayıt Tarihi</th>
+                                <th class="text-end">Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in Model.SonKayitlar)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@u.IsletmeAdi</td>
+                                    <td>@u.AdSoyad</td>
+                                    <td>@u.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-end">
+                                        <span class="badge @(u.AktifMi ? "bg-success" : "bg-danger")">
+                                            @(u.AktifMi ? "Aktif" : "Pasif")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const ctx = document.getElementById('kayitChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.GrafikAylar)),
+                    datasets: [{
+                        label: 'Yeni İşletme Sayısı',
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.GrafikKayitSayilari)),
+                        backgroundColor: '#D4A24C',
+                        borderRadius: 4,
+                        maxBarThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#9098A3',
+                                boxWidth: 10,
+                                usePointStyle: true,
+                                font: { family: "'IBM Plex Sans', sans-serif", size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#9098A3', font: { family: "'IBM Plex Sans', sans-serif", size: 11 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: '#9098A3', font: { family: "'IBM Plex Sans', sans-serif", size: 11 } },
+                            grid: { color: 'rgba(228, 231, 235, 0.08)' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

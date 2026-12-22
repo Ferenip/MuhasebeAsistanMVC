@@ -1,0 +1,61 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model MuhasebeAsistanMVC.ViewModels.CariFormViewModel
+@{
+    Layout = "_UserLayout";
+    bool duzenleme = Model.CariId > 0;
+    ViewData["Title"] = duzenleme ? "Cari Hesap Düzenle" : "Yeni Cari Hesap";
+}
+
+<div class="user-card p-4" style="max-width: 680px;">
+    <h5 class="fw-bold text-money mb-3">@ViewData["Title"]</h5>
+
+    <form asp-action="@(duzenleme ? "Duzenle" : "Ekle")" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="CariId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="CariAdi" class="form-label small fw-semibold"></label>
+                <input asp-for="CariAdi" class="form-control" placeholder="Örn: Marmara Teknoloji A.Ş." />
+                <span asp-validation-for="CariAdi" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CariTuru" class="form-label small fw-semibold"></label>
+                <select asp-for="CariTuru" class="form-select">
+                    <option value="Musteri">Müşteri</option>
+                    <option value="Tedarikci">Tedarikçi</option>
+                </select>
+                <span asp-validation-for="CariTuru" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Telefon" class="form-label small fw-semibold"></label>
+                <input asp-for="Telefon" class="form-control" placeholder="0212 / 05XX..." />
+                <span asp-validation-for="Telefon" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Eposta" class="form-label small fw-semibold"></label>
+                <input asp-for="Eposta" class="form-control" placeholder="iletisim@firma.com" />
+                <span asp-validation-for="Eposta" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Adres" class="form-label small fw-semibold"></label>
+                <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Adres" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-money">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

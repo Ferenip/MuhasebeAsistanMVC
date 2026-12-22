@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MuhasebeAsistan</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo-mark.svg" />
+    <script>
+        (function () {
+            var t = localStorage.getItem("ma_theme") || "light";
+            document.documentElement.setAttribute("data-theme", t);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <div class="auth-shell">
+        <aside class="auth-aside">
+            <a asp-controller="Auth" asp-action="Login" class="auth-aside-brand">
+                <img src="~/images/logo-mark.svg" alt="MuhasebeAsistan" />
+                <span>MuhasebeAsistan</span>
+            </a>
+
+            <div class="auth-aside-content">
+                <h1 class="auth-aside-title">İşletmenizin gelir, gider ve cari takibi tek ekranda.</h1>
+                <p class="auth-aside-text">
+                    Nakit akışınızı düzenli kayıt altında tutun, yaklaşan ödemeleri vadesi gelmeden takip edin ve finansal verilerinizi tek tıkla raporlayın.
+                </p>
+
+                <ul class="auth-feature-list">
+                    <li>
+                        <i class="bi bi-arrow-left-right"></i>
+                        <div>
+                            <strong>Gelir, Gider ve Cari İzleme</strong>
+                            Müşteri ve tedarikçi hareketlerini kategori bazlı filtreleyin.
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar2-check"></i>
+                        <div>
+                            <strong>Otomatik Ödeme Hatırlatıcıları</strong>
+                            Vadesi yaklaşan borçlar için kayıtlı adresinize zamanında bildirim alın.
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-shield-check"></i>
+                        <div>
+                            <strong>Yerel Analiz ve Güvenli Raporlama</strong>
+                            Verileriniz dış servislere gönderilmeden analiz edilir ve Excel çıktısı üretilir.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="auth-aside-footer">
+                &copy; @DateTime.Now.Year MuhasebeAsistan — Ön Muhasebe Yönetimi
+            </div>
+        </aside>
+
+        <main class="auth-main">
+            <button type="button" id="themeToggleBtn" class="topbar-icon-btn auth-theme-toggle"
+                    onclick="temaDegistir()" title="Koyu Moda Geç" aria-label="Tema Değiştir">
+                <i class="bi bi-moon-stars"></i>
+            </button>
+
+            <a asp-controller="Auth" asp-action="Login" class="auth-mobile-brand">
+                <img src="~/images/logo-mark.svg" alt="MuhasebeAsistan" />
+                <span>MuhasebeAsistan</span>
+            </a>
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

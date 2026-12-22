@@ -1,0 +1,121 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model MuhasebeAsistanMVC.ViewModels.AdminKategoriListeViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Ortak Kategoriler";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="fw-bold text-warning mb-0">Ortak Gelir / Gider Kategorileri</h4>
+        <small class="text-secondary">Tüm işletmelerin mali hareket ekranında gördüğü standart kategori listesi</small>
+    </div>
+    <a asp-action="KategoriEkle" class="btn btn-warning btn-sm fw-semibold">+ Yeni Kategori Ekle</a>
+</div>
+
+<!-- Filtreleme -->
+<div class="admin-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small text-secondary">Kategori Ara</label>
+            <input type="text" name="arama" value="@Model.Arama"
+                   class="form-control form-control-sm bg-dark text-light border-secondary"
+                   placeholder="Kategori adı..." />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Tür</label>
+            <select name="tur" class="form-select form-select-sm bg-dark text-light border-secondary">
+                <option value="">Tümü</option>
+                <option value="Gelir" selected="@(Model.Tur == "Gelir")">Gelir</option>
+                <option value="Gider" selected="@(Model.Tur == "Gider")">Gider</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Durum</label>
+            <select name="durum" class="form-select form-select-sm bg-dark text-light border-secondary">
+                <option value="">Tümü</option>
+                <option value="Aktif" selected="@(Model.Durum == "Aktif")">Aktif</option>
+                <option value="Pasif" selected="@(Model.Durum == "Pasif")">Pasif</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">Filtrele</button>
+            <a asp-action="Kategoriler" class="btn btn-outline-light btn-sm">Sıfırla</a>
+        </div>
+    </form>
+</div>
+
+<!-- Liste -->
+<div class="admin-card p-3">
+    @if (!Model.Kategoriler.Any())
+    {
+        <p class="text-secondary text-center my-4">Kayıtlı kategori bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Kategori Adı</th>
+                        <th>Tür</th>
+                        <th class="text-center">Sistem Kullanım Adedi</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var k in Model.Kategoriler)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@k.KategoriAdi</td>
+                            <td>
+                                <span class="badge @(k.Tur == "Gelir" ? "bg-success" : "bg-danger")">@k.Tur</span>
+                            </td>
+                            <td class="text-center">@k.KullanimSayisi</td>
+                            <td>
+                                <span class="badge @(k.AktifMi ? "bg-info text-dark" : "bg-secondary")">
+                                    @(k.AktifMi ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="KategoriDuzenle" asp-route-id="@k.KategoriId" class="btn btn-outline-warning btn-sm">Düzenle</a>
+                                <form asp-action="KategoriDurumDegistir" asp-route-id="@k.KategoriId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-light btn-sm">
+                                        @(k.AktifMi ? "Pasif Yap" : "Aktif Yap")
+                                    </button>
+                                </form>
+                                <form asp-action="KategoriSil" asp-route-id="@k.KategoriId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.ToplamSayfa > 1)
+        {
+            <nav class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (int i = 1; i <= Model.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                            <a class="page-link bg-dark text-warning border-secondary" asp-action="Kategoriler"
+                               asp-route-sayfa="@i" asp-route-arama="@Model.Arama"
+                               asp-route-tur="@Model.Tur" asp-route-durum="@Model.Durum">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

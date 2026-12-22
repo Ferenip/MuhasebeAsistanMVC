@@ -1,0 +1,115 @@
+﻿@{
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var adSoyad = User.FindFirst("AdSoyad")?.Value ?? User.Identity?.Name ?? "Yönetici";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Yönetim Paneli</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo-mark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-panel-body">
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+            <div class="brand-area">
+                <img src="~/images/logo-mark.svg" alt="MuhasebeAsistan" />
+                <div class="lh-sm">
+                    <span>MuhasebeAsistan</span>
+                    <small>Yönetim Paneli</small>
+                </div>
+            </div>
+            <nav class="nav flex-column py-3 flex-grow-1" aria-label="Yönetim menüsü">
+                <a class="nav-link @(aktifController == "Admin" && aktifAction == "Dashboard" ? "active" : "")"
+                   asp-controller="Admin" asp-action="Dashboard">
+                    <i class="bi bi-speedometer2"></i> Sistem Dashboard
+                </a>
+                <a class="nav-link @(aktifController == "Admin" && aktifAction == "Kullanicilar" ? "active" : "")"
+                   asp-controller="Admin" asp-action="Kullanicilar">
+                    <i class="bi bi-people"></i> Kullanıcı Yönetimi
+                </a>
+                <a class="nav-link @(aktifController == "Admin" && aktifAction == "Kategoriler" ? "active" : "")"
+                   asp-controller="Admin" asp-action="Kategoriler">
+                    <i class="bi bi-tags"></i> Ortak Kategoriler
+                </a>
+            </nav>
+            <div class="p-3 border-top border-secondary border-opacity-25">
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-logout-btn">
+                        <i class="bi bi-box-arrow-left"></i> Güvenli Çıkış
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="topbar-icon-btn d-lg-none" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#mobileAdminMenu" aria-label="Menüyü Aç">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h5 class="mb-0">@ViewData["Title"]</h5>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="admin-role-badge">Yönetici</span>
+                    <span class="small">@adSoyad</span>
+                </div>
+            </header>
+
+            <main class="admin-content flex-grow-1">
+                @if (TempData["BasariMesaji"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>@TempData["BasariMesaji"]</span>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["HataMesaji"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@TempData["HataMesaji"]</span>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start admin-mobile-menu" tabindex="-1" id="mobileAdminMenu">
+        <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+                <img src="~/images/logo-mark.svg" alt="MuhasebeAsistan" class="brand-logo-mark" />
+                <span class="fw-semibold">Yönetim Paneli</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column gap-1 p-3">
+            <a class="mobile-nav-link @(aktifAction == "Dashboard" ? "active" : "")" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Sistem Dashboard</a>
+            <a class="mobile-nav-link @(aktifAction == "Kullanicilar" ? "active" : "")" asp-controller="Admin" asp-action="Kullanicilar"><i class="bi bi-people"></i> Kullanıcı Yönetimi</a>
+            <a class="mobile-nav-link @(aktifAction == "Kategoriler" ? "active" : "")" asp-controller="Admin" asp-action="Kategoriler"><i class="bi bi-tags"></i> Ortak Kategoriler</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="sidebar-logout-btn"><i class="bi bi-box-arrow-left"></i> Güvenli Çıkış</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

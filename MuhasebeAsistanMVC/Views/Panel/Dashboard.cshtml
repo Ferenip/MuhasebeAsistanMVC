@@ -1,0 +1,269 @@
+﻿@model MuhasebeAsistanMVC.ViewModels.DashboardViewModel
+@using System.Text.Json
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Üst Başlık ve Güvenli Excel Export -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Finansal Genel Bakış</h4>
+        <small class="text-muted">Bu aya ait özet durumunuz ve son 6 aylık performansınız</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Islemler" asp-action="Ekle" class="btn btn-outline-money btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i>
+            <span>Yeni Mali Hareket</span>
+        </a>
+        <form asp-controller="Panel" asp-action="ExcelRaporIndir" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-money btn-sm d-inline-flex align-items-center gap-1">
+                <i class="bi bi-file-earmark-excel"></i>
+                <span>Excel Raporu (.xlsx)</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Özet Kartlar -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="user-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Bu Ay Toplam Gelir</span>
+                <i class="bi bi-graph-up-arrow text-success"></i>
+            </div>
+            <div class="fs-4 fw-bold text-success mt-1">@Model.BuAyGelir.ToString("N2") ₺</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="user-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Bu Ay Toplam Gider</span>
+                <i class="bi bi-graph-down-arrow text-danger"></i>
+            </div>
+            <div class="fs-4 fw-bold text-danger mt-1">@Model.BuAyGider.ToString("N2") ₺</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="user-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Bu Ay Net Kâr / Zarar</span>
+                <i class="bi bi-wallet2 text-money"></i>
+            </div>
+            <div class="fs-4 fw-bold @(Model.BuAyNetKar >= 0 ? "text-money" : "text-danger") mt-1">
+                @Model.BuAyNetKar.ToString("N2") ₺
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="user-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-semibold">Ödenmemiş Borçlar</span>
+                <i class="bi bi-calendar2-event text-warning"></i>
+            </div>
+            <div class="fs-4 fw-bold text-warning mt-1">@Model.ToplamOdenmemisBorc.ToString("N2") ₺</div>
+            @if (Model.AcilBorcSayisi > 0)
+            {
+                <small class="text-danger fw-medium">
+                    <i class="bi bi-exclamation-circle me-1"></i>@Model.AcilBorcSayisi adet acil/yaklaşan ödeme
+                </small>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Grafik ve Yaklaşan Borçlar -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="user-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Son 6 Aylık Gelir / Gider Grafiği</h6>
+                <span class="small text-muted">Aylık Karşılaştırma</span>
+            </div>
+            <div style="height: 290px;">
+                <canvas id="gelirGiderChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="user-card p-3 p-md-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Yaklaşan Ödemeler</h6>
+                <a asp-controller="Hatirlaticilar" asp-action="Index" class="small text-money text-decoration-none fw-medium">
+                    Tümünü Gör <i class="bi bi-arrow-right-short"></i>
+                </a>
+            </div>
+            @if (!Model.YaklasanBorclar.Any())
+            {
+                <div class="text-muted small my-auto text-center py-4">
+                    <i class="bi bi-check2-circle fs-3 d-block mb-2 opacity-50"></i>
+                    Ödenmemiş borç hatırlatıcınız bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var b in Model.YaklasanBorclar)
+                    {
+                        string rozet = b.KalanGun < 0
+                            ? "bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"
+                            : (b.KalanGun <= b.KacGunOnceBildir
+                                ? "bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25"
+                                : "bg-secondary bg-opacity-10 text-muted border");
+                        string durumYazi = b.KalanGun < 0
+                            ? $"{Math.Abs(b.KalanGun)} gün gecikti"
+                            : (b.KalanGun == 0 ? "Son gün bugün" : $"{b.KalanGun} gün kaldı");
+
+                        <div class="list-group-item px-0 py-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="fw-semibold small text-truncate">@b.Baslik</div>
+                                    <small class="text-muted">
+                                        @b.SonOdemeTarihi.ToString("dd.MM.yyyy") @(b.CariAdi != null ? $"• {b.CariAdi}" : "")
+                                    </small>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <div class="fw-bold small">@b.Tutar.ToString("N2") ₺</div>
+                                    <span class="badge @rozet" style="font-size:0.7rem;">@durumYazi</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Son 5 Mali Hareket -->
+<div class="user-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Son Mali Hareketler</h6>
+        <a asp-controller="Islemler" asp-action="Index" class="small text-money text-decoration-none fw-medium">
+            Tüm Hareketler <i class="bi bi-arrow-right-short"></i>
+        </a>
+    </div>
+    @if (!Model.SonIslemler.Any())
+    {
+        <p class="text-muted small mb-0">Henüz kayıtlı bir mali hareket bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Tür</th>
+                        <th>Kategori</th>
+                        <th>Cari Hesap</th>
+                        <th>Açıklama</th>
+                        <th class="text-end">Tutar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.SonIslemler)
+                    {
+                        bool gelir = item.IslemTuru == "Gelir";
+                        <tr>
+                            <td>@item.IslemTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="badge @(gelir ? "bg-success bg-opacity-10 text-success border border-success border-opacity-25" : "bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25")">
+                                    @item.IslemTuru
+                                </span>
+                            </td>
+                            <td class="fw-medium">@item.KategoriAdi</td>
+                            <td>@(item.CariAdi ?? "-")</td>
+                            <td class="text-muted">@(item.Aciklama ?? "-")</td>
+                            <td class="text-end fw-bold @(gelir ? "text-success" : "text-danger")">
+                                @(gelir ? "+" : "-")@item.Tutar.ToString("N2") ₺
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const dashboardAylar = @Html.Raw(JsonSerializer.Serialize(Model.GrafikAylar));
+        const dashboardGelirler = @Html.Raw(JsonSerializer.Serialize(Model.GrafikGelirler));
+        const dashboardGiderler = @Html.Raw(JsonSerializer.Serialize(Model.GrafikGiderler));
+        let dashboardChart = null;
+
+        function dashboardGrafiginiCiz() {
+            const ctx = document.getElementById('gelirGiderChart');
+            if (!ctx) return;
+
+            const koyu = document.documentElement.getAttribute('data-theme') === 'dark';
+            const metinRengi = koyu ? '#9AA3AF' : '#5D6675';
+            const izgaraRengi = koyu ? 'rgba(227, 231, 236, 0.07)' : 'rgba(29, 36, 51, 0.06)';
+            const gelirRengi = koyu ? '#5FB37F' : '#2E7D4F';
+            const giderRengi = koyu ? '#E07A70' : '#B4382F';
+            const paraFormat = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            if (dashboardChart) dashboardChart.destroy();
+
+            dashboardChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardAylar,
+                    datasets: [
+                        {
+                            label: 'Gelir (₺)',
+                            data: dashboardGelirler,
+                            backgroundColor: gelirRengi,
+                            borderRadius: 4,
+                            maxBarThickness: 28
+                        },
+                        {
+                            label: 'Gider (₺)',
+                            data: dashboardGiderler,
+                            backgroundColor: giderRengi,
+                            borderRadius: 4,
+                            maxBarThickness: 28
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: metinRengi,
+                                boxWidth: 10,
+                                usePointStyle: true,
+                                font: { family: "'IBM Plex Sans', sans-serif", size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: c => `${c.dataset.label}: ${paraFormat.format(c.parsed.y)} ₺`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: metinRengi, font: { family: "'IBM Plex Sans', sans-serif", size: 11 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: metinRengi, font: { family: "'IBM Plex Sans', sans-serif", size: 11 } },
+                            grid: { color: izgaraRengi }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', dashboardGrafiginiCiz);
+        window.addEventListener('themeChanged', dashboardGrafiginiCiz);
+    </script>
+}
